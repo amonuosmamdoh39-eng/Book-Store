@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة تحكم المالك | سطور</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body class="admin-body"><header class="site-header"><nav class="nav wrap"><a class="brand" href="index.html"><img src="assets/logo.webp" alt=""><span><b>سطور</b><small>لوحة تحكم المالك</small></span></a><a class="text-link" href="index.html">العودة للمتجر ↗</a></nav></header>
+<main class="admin-wrap">
+<section id="loginPanel" class="login-card"><span class="kicker">منطقة آمنة</span><h1>تسجيل دخول المالك</h1><p class="muted">هذه الصفحة مخصصة لإدارة المتجر. الدخول لا يمنح صلاحية الإدارة إلا للحساب الذي أضافه مالك قاعدة البيانات.</p>
+<form id="loginForm"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="password" type="password" required autocomplete="current-password"></label><button class="btn primary full" type="submit">دخول لوحة التحكم</button><div id="loginError" class="error"></div></form></section>
+<section id="dashboard" hidden>
+<div class="dashboard-head"><div><span class="kicker">إدارة المتجر</span><h1>لوحة تحكم المالك</h1><p class="muted">أهلاً بك. أي تعديل تحفظه سيظهر في واجهة المتجر.</p></div><button class="btn secondary" id="logout">تسجيل الخروج</button></div>
+<div class="dash-tabs"><button class="tab active" data-tab="productsTab">الكتب والروايات</button><button class="tab" data-tab="ordersTab">الطلبات</button><button class="tab" data-tab="settingsTab">إعدادات الدفع والتواصل</button></div>
+<section id="productsTab" class="tab-panel">
+<div class="panel-title"><h2>إدارة الكتب</h2><button class="btn primary" id="newBook">＋ إضافة كتاب</button></div>
+<div id="booksAdmin" class="admin-list">جاري التحميل...</div>
+</section>
+<section id="ordersTab" class="tab-panel" hidden><div class="panel-title"><h2>الطلبات الواردة</h2><button class="btn secondary" id="refreshOrders">تحديث</button></div><div id="ordersAdmin" class="admin-list">جاري التحميل...</div></section>
+<section id="settingsTab" class="tab-panel" hidden><div class="form-card"><h2>بيانات المتجر</h2><form id="settingsForm">
+<label>رقم واتساب الطلبات (بالصيغة الدولية، مثال 2010XXXXXXXX)<input id="settingWhatsapp" placeholder="2010XXXXXXXX"></label>
+<label>رقم فودافون كاش<input id="settingVodafone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+<label>اسم صاحب المحفظة (اختياري)<input id="settingWalletName" placeholder="اسم صاحب المحفظة"></label>
+<label>تعليمات الدفع<textarea id="settingPaymentNote" rows="3" placeholder="حوّل المبلغ بعد تأكيد الطلب، ثم أرسل صورة التحويل عبر واتساب."></textarea></label>
+<button class="btn primary" type="submit">حفظ الإعدادات</button><div id="settingsMessage" class="success"></div>
+</form></div></section>
+</section>
+</main>
+<div class="modal-shade" id="modalShade"><div class="modal"><div class="modal-head"><h2 id="modalTitle">إضافة كتاب</h2><button class="round" id="modalClose">×</button></div>
+<form id="bookForm"><input type="hidden" id="bookId"><label>اسم الكتاب أو الرواية<input id="bookTitle" required maxlength="160"></label><label>اسم الكاتب<input id="bookAuthor" maxlength="120"></label><label>التصنيف<input id="bookCategory" placeholder="روايات، غموض، ثقافة..."></label><label>السعر بالجنيه<input id="bookPrice" type="number" min="0" step="0.01" required></label><label>حالة التوفر<select id="bookAvailable"><option value="true">متوفر</option><option value="false">غير متوفر</option></select></label><label>وصف مختصر<textarea id="bookDescription" rows="2"></textarea></label><label>صورة الغلاف<input id="bookImage" type="file" accept="image/*"></label><div id="currentImage" class="muted"></div><button class="btn primary full" type="submit">حفظ الكتاب</button><div id="bookError" class="error"></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="admin.js"></script>
+</body></html>

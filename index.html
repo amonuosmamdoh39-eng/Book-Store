@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+<title>سطور | مكتبتك الإلكترونية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topline">مرحباً بك في سطور — لكل حكاية بداية</div>
+<header class="site-header"><nav class="nav wrap">
+<a class="brand" href="#"><img src="assets/logo.webp" alt="شعار سطور"><span><b>سطور</b><small>BOOK STORE</small></span></a>
+<div class="navlinks"><a href="#home">الرئيسية</a><a href="#books">الروايات</a><a href="#support">الدعم</a></div>
+<div class="navtools"><button class="round" id="searchJump" aria-label="بحث">⌕</button><button class="round cart-open" aria-label="السلة">▱ <i id="cartCount">0</i></button><a class="admin-shortcut" href="admin.html">دخول المالك</a></div>
+</nav></header>
+<main id="home">
+<section class="hero wrap">
+<div class="hero-copy reveal"><span class="kicker">مكتبتك.. بطريقتك</span><h1>كل صفحة<br>تفتح لك <em>عالماً.</em></h1>
+<p>روايات تأخذك بعيداً، وكتب تمنحك معرفة جديدة. اكتشف اختياراتك القادمة بين صفحات سطور.</p>
+<div class="hero-actions"><a class="btn primary" href="#books">اكتشف الكتب <span>←</span></a><a class="btn secondary" href="#support">تواصل معنا</a></div>
+<div class="hero-foot">✦ حكايات جديدة، معرفة أوسع، وتجربة قراءة أجمل</div></div>
+<div class="hero-art reveal"><div class="halo"></div><div class="floating-book back">ما وراء<br>الحكاية</div><div class="floating-book front">عالم من<br>الحكايات<small>RIWAYAT & KOTOB</small></div><span class="float-note note-a">اختيارات تستحق القراءة</span><span class="float-note note-b">ابدأ حكايتك القادمة</span></div>
+</section>
+<section class="trust wrap reveal"><div><b>اختيارات متنوعة</b><small>لكل الأذواق والاهتمامات</small></div><div><b>طلب سهل</b><small>أضف كتبك إلى السلة</small></div><div><b>تواصل مباشر</b><small>اطلب عبر واتساب</small></div></section>
+<section class="section wrap" id="books"><div class="section-title reveal"><div><span class="kicker">مختارات المكتبة</span><h2>اكتشف كتبنا</h2></div><span class="muted">حكايتك القادمة تبدأ من هنا</span></div>
+<div class="filters reveal"><input id="search" type="search" placeholder="ابحث عن رواية أو كتاب..."><select id="category"><option value="">كل التصنيفات</option></select></div>
+<div id="productGrid" class="product-grid"><div class="loading">جاري تحميل الكتب...</div></div>
+</section>
+<section class="section wrap"><div class="feature reveal"><div><span class="kicker">أكثر من مجرد كتاب</span><h2>خذ وقتك..<br>واختر حكايتك القادمة.</h2><p>سواء كنت تبحث عن مغامرة أو فكرة جديدة أو لحظة هدوء مع كتابك المفضل، ابدأ رحلتك من هنا.</p><a class="btn primary" href="#books">تصفح المكتبة ←</a></div><div class="feature-book">روايات<br>وكتب</div></div></section>
+<section class="section wrap" id="support"><div class="support reveal"><div><span class="kicker">نحن هنا لمساعدتك</span><h2>هل تحتاج إلى مساعدة؟</h2><p>تواصل معنا للاستفسار عن الكتب والطلبات.</p></div><div class="support-actions"><a class="btn primary" id="waSupport" href="#" target="_blank" rel="noopener">تواصل عبر واتساب ↗</a><div class="cash-info" id="cashInfo">بيانات فودافون كاش ستظهر هنا عند إعداد المتجر.</div></div></div></section>
+</main>
+<footer><div class="wrap footer"><div><b>سطور</b><small>لكل حكاية بداية.. ولكل كتاب عالم.</small></div><small>© <span id="year"></span> سطور</small></div></footer>
+<div class="shade" id="shade"></div><aside class="cart" id="cart"><div class="cart-head"><b>سلة مشترياتك</b><button class="round" id="cartClose">×</button></div><div id="cartRows" class="cart-rows"><p class="muted">سلتك فارغة حالياً.</p></div><div class="cart-bottom"><div class="total"><span>الإجمالي</span><b id="total">0 جنيه</b></div>
+<label>اسمك<input id="customerName" placeholder="الاسم"></label><label>رقم هاتفك<input id="customerPhone" inputmode="tel" placeholder="رقم الهاتف"></label><label>عنوان / ملاحظات التسليم<textarea id="customerNote" rows="2" placeholder="المنطقة والعنوان أو أي ملاحظات"></textarea></label>
+<button class="btn primary full" id="placeOrder">إرسال الطلب</button><small class="muted">سيتم تسجيل الطلب وإرسال تفاصيله إلى واتساب إن كان الرقم مضبوطاً.</small></div></aside>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="store.js"></script>
+</body></html>
