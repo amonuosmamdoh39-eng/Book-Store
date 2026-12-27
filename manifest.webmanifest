@@ -1,19 +1,19 @@
  
 {
-  "name": "سُطور - متجر الروايات",
+  "name": "متجر سُطور",
   "short_name": "سُطور",
-  "description": "متجر سطور للروايات والكتب",
+  "description": "متجر سُطور للروايات والكتب",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#171717",
-  "theme_color": "#171717",
+  "background_color": "#101522",
+  "theme_color": "#101522",
   "icons": [
     {
       "src": "./assets/logo.webp",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
     }

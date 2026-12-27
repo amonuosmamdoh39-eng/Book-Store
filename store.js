@@ -1,44 +1,28 @@
  
+const supabaseClient = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+);
+
+const booksContainer = document.getElementById("books-container");
+const categoryButtons = document.querySelectorAll(".category-btn");
+
 let allBooks = [];
 
-function getSupabaseClient() {
-  if (
-    !window.supabase ||
-    !window.SUPABASE_URL ||
-    !window.SUPABASE_ANON_KEY
-  ) {
-    console.error("إعدادات Supabase غير مكتملة.");
-    return null;
-  }
-
-  return window.supabase.createClient(
-    window.SUPABASE_URL,
-    window.SUPABASE_ANON_KEY
-  );
-}
-
-const db = getSupabaseClient();
-
 async function loadBooks() {
-  const container = document.getElementById("books-container");
+  booksContainer.innerHTML =
+    '<p class="loading-message">جاري تحميل الكتب...</p>';
 
-  if (!container) return;
-
-  if (!db) {
-    container.innerHTML = "<p>تعذر الاتصال بقاعدة البيانات.</p>";
-    return;
-  }
-
-  container.innerHTML = "<p>جاري تحميل الروايات...</p>";
-
-  const { data, error } = await db
+  const { data, error } = await supabaseClient
     .from("books")
     .select("*")
+    .eq("available", true)
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Books Error:", error.message);
-    container.innerHTML = "<p>حدث خطأ أثناء تحميل الكتب.</p>";
+    console.error("Books loading error:", error);
+    booksContainer.innerHTML =
+      '<p class="empty-message">تعذر تحميل الكتب حاليًا. حاول مرة أخرى لاحقًا.</p>';
     return;
   }
 
@@ -47,51 +31,37 @@ async function loadBooks() {
 }
 
 function displayBooks(books) {
-  const container = document.getElementById("books-container");
-
-  if (!container) return;
-
-  if (!books || books.length === 0) {
-    container.innerHTML = "<p>لا توجد روايات متاحة حاليًا.</p>";
+  if (!books.length) {
+    booksContainer.innerHTML =
+      '<p class="empty-message">لا توجد كتب متاحة حاليًا.</p>';
     return;
   }
 
-  container.innerHTML = "";
+  booksContainer.innerHTML = books.map(book => {
+    const title = escapeHTML(book.title || "كتاب بدون عنوان");
+    const category = escapeHTML(book.category || "عام");
+    const image = safeImageURL(book.image_url);
+    const price = Number(book.price);
 
-  books.forEach((book) => {
-    const card = document.createElement("article");
-    card.className = "book-card";
+    return `
+      <article class="book-card">
+        <img
+          src="${image}"
+          alt="${title}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='./icon.svg';"
+        >
 
-    const image = document.createElement("img");
-    image.src = book.image_url || "./icon.svg";
-    image.alt = book.title || "كتاب";
-    image.loading = "lazy";
-
-    image.onerror = () => {
-      image.onerror = null;
-      image.src = "./icon.svg";
-    };
-
-    const title = document.createElement("h3");
-    title.textContent = book.title || "بدون عنوان";
-
-    const category = document.createElement("p");
-    category.textContent = book.category || "عام";
-
-    const price = document.createElement("div");
-    price.className = "book-price";
-    price.textContent = `${book.price ?? 0} جنيه`;
-
-    const availability = document.createElement("p");
-    availability.textContent = book.available
-      ? "متوفر"
-      : "غير متوفر";
-
-    availability.style.color = book.available ? "#168b55" : "#d33";
-
-    card.append(image, title, category, price, availability);
-    container.appendChild(card);
-  });
+        <div class="book-info">
+          <h3>${title}</h3>
+          <p>${category}</p>
+          <span class="book-price">
+            ${Number.isFinite(price) ? price.toLocaleString("ar-EG") + " جنيه" : "السعر غير محدد"}
+          </span>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 function filterBooks(category) {
@@ -100,11 +70,45 @@ function filterBooks(category) {
     return;
   }
 
-  const filtered = allBooks.filter((book) => {
-    return book.category === category;
-  });
+  const filtered = allBooks.filter(book =>
+    book.category === category
+  );
 
   displayBooks(filtered);
 }
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function safeImageURL(value) {
+  if (!value) return "./icon.svg";
+
+  try {
+    const url = new URL(value, window.location.href);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return escapeHTML(url.href);
+    }
+  } catch (error) {
+    console.warn("Invalid book image URL");
+  }
+
+  return "./icon.svg";
+}
+
+categoryButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    categoryButtons.forEach(item => item.classList.remove("active"));
+    button.classList.add("active");
+
+    filterBooks(button.dataset.category || "الكل");
+  });
+});
 
 loadBooks();

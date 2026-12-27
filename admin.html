@@ -3,157 +3,155 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#171717">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
 
-  <title>إدارة متجر سُطور</title>
+  <title>سُطور | إدارة المتجر</title>
 
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./assets/logo.webp">
   <link rel="stylesheet" href="./admin.css">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-  <header class="header">
-    <div class="container header-content">
-      <a href="./index.html" class="logo">
-        <img src="./icon.svg" alt="شعار سطور" class="logo-image"
-             onerror="this.style.display='none';">
-        <span>سُطور</span>
-      </a>
+<header class="admin-header">
+  <a href="./index.html" class="admin-brand">
+    <img src="./assets/logo.webp" alt="شعار سطور">
+    <span>سُطور <small>لوحة الإدارة</small></span>
+  </a>
 
-      <nav class="nav">
-        <a href="./index.html">العودة للمتجر</a>
-      </nav>
+  <a href="./index.html" class="back-link">العودة للمتجر ←</a>
+</header>
+
+<main class="admin-container">
+
+  <!-- تسجيل الدخول -->
+  <section id="login-section" class="admin-card">
+    <div class="admin-icon">📚</div>
+
+    <h1>مرحباً بك في سُطور</h1>
+    <p>سجل الدخول لإدارة الكتب والروايات.</p>
+
+    <form id="login-form">
+      <label for="email">البريد الإلكتروني</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="البريد الإلكتروني"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">كلمة المرور</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" class="admin-button">
+        تسجيل الدخول
+      </button>
+
+      <p id="login-message" class="message"></p>
+    </form>
+  </section>
+
+  <!-- لوحة التحكم -->
+  <section id="dashboard-section" class="admin-card" hidden>
+
+    <div class="dashboard-heading">
+      <div>
+        <h1>لوحة التحكم</h1>
+        <p>إدارة كتب وروايات متجر سُطور.</p>
+      </div>
+
+      <button
+        id="logout-button"
+        class="logout-button"
+        type="button"
+      >
+        تسجيل الخروج
+      </button>
     </div>
-  </header>
 
-  <main class="admin-container">
+    <div class="admin-section-title">
+      <span>✦</span>
+      <h2>إضافة كتاب جديد</h2>
+    </div>
 
-    <!-- تسجيل دخول المالك -->
-    <section class="admin-box" id="login-section">
+    <form id="book-form">
 
-      <h1>دخول إدارة المتجر</h1>
-      <p>سجل الدخول باستخدام حساب المالك.</p>
+      <label for="book-title">اسم الكتاب</label>
+      <input
+        type="text"
+        id="book-title"
+        placeholder="اسم الرواية أو الكتاب"
+        required
+      >
 
-      <form id="login-form">
+      <label for="book-category">التصنيف</label>
+      <select id="book-category" required>
+        <option value="">اختر التصنيف</option>
+        <option value="روايات">روايات</option>
+        <option value="رومانسي">رومانسي</option>
+        <option value="رعب">رعب</option>
+        <option value="خيال">خيال</option>
+        <option value="تنمية بشرية">تنمية بشرية</option>
+        <option value="أخرى">أخرى</option>
+      </select>
 
-        <label for="email">البريد الإلكتروني</label>
-        <input
-          type="email"
-          id="email"
-          placeholder="أدخل البريد الإلكتروني"
-          required
-        >
+      <label for="book-price">السعر بالجنيه</label>
+      <input
+        type="number"
+        id="book-price"
+        min="0"
+        step="0.01"
+        placeholder="السعر"
+        required
+      >
 
-        <label for="password">كلمة المرور</label>
-        <input
-          type="password"
-          id="password"
-          placeholder="أدخل كلمة المرور"
-          required
-        >
+      <label for="book-image">رابط صورة الغلاف</label>
+      <input
+        type="url"
+        id="book-image"
+        placeholder="رابط صورة الكتاب"
+      >
 
-        <button type="submit" class="admin-button">
-          تسجيل الدخول
-        </button>
+      <label class="availability-label" for="book-available">
+        <input type="checkbox" id="book-available" checked>
+        الكتاب متاح للبيع
+      </label>
 
-      </form>
+      <button type="submit" class="admin-button">
+        إضافة الكتاب
+      </button>
 
-      <p id="login-message" class="admin-message"></p>
+      <p id="book-message" class="message"></p>
 
-    </section>
+    </form>
 
-    <!-- لوحة التحكم -->
-    <section id="dashboard-section" class="admin-dashboard" hidden>
+    <div class="admin-section-title">
+      <span>✦</span>
+      <h2>الكتب الموجودة</h2>
+    </div>
 
-      <div class="dashboard-header">
-        <div>
-          <h1>لوحة التحكم</h1>
-          <p>إدارة روايات وكتب متجر سُطور</p>
-        </div>
+    <div id="admin-books-list"></div>
 
-        <button type="button" id="logout-button" class="logout-button">
-          تسجيل الخروج
-        </button>
-      </div>
+  </section>
 
-      <div class="admin-box">
+</main>
 
-        <h2>إضافة رواية جديدة</h2>
+<!-- تحميل المكتبة أولاً -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        <form id="book-form">
+<!-- إعدادات Supabase -->
+<script src="./supabase-config.js"></script>
 
-          <label for="book-title">اسم الرواية</label>
-          <input
-            type="text"
-            id="book-title"
-            placeholder="اكتب اسم الرواية"
-            required
-          >
-
-          <label for="book-category">التصنيف</label>
-          <select id="book-category" required>
-            <option value="">اختر التصنيف</option>
-            <option value="روايات">روايات</option>
-            <option value="رومانسي">رومانسي</option>
-            <option value="رعب">رعب</option>
-            <option value="تاريخي">تاريخي</option>
-          </select>
-
-          <label for="book-price">السعر بالجنيه</label>
-          <input
-            type="number"
-            id="book-price"
-            min="0"
-            placeholder="السعر"
-            required
-          >
-
-          <label for="book-image">رابط صورة الرواية</label>
-          <input
-            type="url"
-            id="book-image"
-            placeholder="https://example.com/image.jpg"
-          >
-
-          <label class="availability-label">
-            <input
-              type="checkbox"
-              id="book-available"
-              checked
-            >
-            الرواية متوفرة
-          </label>
-
-          <button type="submit" class="admin-button">
-            إضافة الرواية
-          </button>
-
-        </form>
-
-        <p id="book-message" class="admin-message"></p>
-
-      </div>
-
-      <div class="admin-box">
-        <h2>الروايات الموجودة</h2>
-        <div id="admin-books-list">
-          <p>جاري تحميل الروايات...</p>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./supabase-config.js"></script>
-  <script src="./admin.js"></script>
+<!-- وظائف الإدارة -->
+<script src="./admin.js"></script>
 
 </body>
 </html>

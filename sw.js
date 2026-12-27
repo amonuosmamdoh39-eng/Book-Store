@@ -1,5 +1,5 @@
  
-const CACHE_NAME = "sotoor-store-v2";
+const CACHE_NAME = "sotoor-store-v4";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,17 +7,14 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./store.js",
   "./supabase-config.js",
-  "./admin.html",
-  "./admin.css",
-  "./admin.js",
   "./manifest.json",
+  "./icon.svg",
   "./assets/logo.webp"
 ];
 
-// تثبيت الملفات الأساسية
-self.addEventListener("install", (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
+    caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(FILES_TO_CACHE);
     })
   );
@@ -25,23 +22,21 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// تفعيل النسخة الجديدة
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then(keys =>
+      Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-    })
+          .filter(key => key.startsWith("sotoor-store-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      )
+    )
   );
 
   self.clients.claim();
 });
 
-// التعامل مع طلبات الملفات
-self.addEventListener("fetch", (event) => {
+self.addEventListener("fetch", event => {
   const request = event.request;
 
   if (request.method !== "GET") return;
@@ -52,20 +47,29 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     fetch(request)
-      .then((response) => {
-        if (response && response.status === 200) {
+      .then(response => {
+        if (response && response.ok) {
           const copy = response.clone();
 
-          caches.open(CACHE_NAME).then((cache) => {
+          caches.open(CACHE_NAME).then(cache => {
             cache.put(request, copy);
           });
         }
 
         return response;
       })
-      .catch(() => {
-        return caches.match(request).then((cached) => {
-          return cached || caches.match("./index.html");
+      .catch(async () => {
+        const cached = await caches.match(request);
+
+        if (cached) return cached;
+
+        if (request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+
+        return new Response("غير متصل بالإنترنت", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
         });
       })
   );
