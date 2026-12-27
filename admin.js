@@ -15,7 +15,7 @@
  }
  $("#loginForm").onsubmit=async e=>{e.preventDefault();fail("");if(!db){fail("أكمل إعداد Supabase أولاً.");return}
   const {error}=await db.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});
-  if(error){fail("تعذر تسجيل الدخول. راجع البريد وكلمة المرور.");return}await verify()};
+ if(error){fail("خطأ Supabase: "+error.message);return}await verify()};
  $("#logout").onclick=async()=>{await db.auth.signOut();location.reload()};
  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab-panel").forEach(x=>x.hidden=x.id!==b.dataset.tab)});
  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
