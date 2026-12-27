@@ -1,5 +1,5 @@
  
-const CACHE_NAME = "sotoor-store-v1";
+const CACHE_NAME = "sotoor-store-v2";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,10 +7,14 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./store.js",
   "./supabase-config.js",
+  "./admin.html",
+  "./admin.css",
+  "./admin.js",
   "./manifest.json",
-  "./icon.svg"
+  "./assets/logo.webp"
 ];
 
+// تثبيت الملفات الأساسية
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -21,29 +25,48 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
+// تفعيل النسخة الجديدة
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    caches.keys().then((keys) => {
+      return Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
-      )
-    )
+      );
+    })
   );
 
   self.clients.claim();
 });
 
+// التعامل مع طلبات الملفات
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
 
-  const url = new URL(event.request.url);
+  if (request.method !== "GET") return;
 
-  // لا نخزن طلبات Supabase
-  if (url.hostname.includes("supabase.co")) return;
+  const url = new URL(request.url);
+
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(request, copy);
+          });
+        }
+
+        return response;
+      })
+      .catch(() => {
+        return caches.match(request).then((cached) => {
+          return cached || caches.match("./index.html");
+        });
+      })
   );
 });

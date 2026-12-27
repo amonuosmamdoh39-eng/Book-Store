@@ -1,109 +1,84 @@
  
-const db = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   window.SUPABASE_URL,
   window.SUPABASE_ANON_KEY
 );
 
 const loginForm = document.getElementById("login-form");
+const loginSection = document.getElementById("login-section");
+const dashboardSection = document.getElementById("dashboard-section");
 const loginMessage = document.getElementById("login-message");
-const dashboard = document.getElementById("dashboard-section");
+const bookMessage = document.getElementById("book-message");
 const logoutButton = document.getElementById("logout-button");
 const bookForm = document.getElementById("book-form");
-const bookMessage = document.getElementById("book-message");
 const booksList = document.getElementById("admin-books-list");
 
-function showMessage(element, message, success = false) {
-  if (!element) return;
-  element.textContent = message;
-  element.style.color = success ? "green" : "red";
-}
-
-async function loadAdminBooks() {
-  const { data, error } = await db
-    .from("books")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    showMessage(bookMessage, error.message);
-    return;
-  }
-
-  booksList.innerHTML = "";
-
-  data.forEach((book) => {
-    const item = document.createElement("div");
-    item.className = "admin-book";
-
-    const title = document.createElement("strong");
-    title.textContent = book.title || "بدون عنوان";
-
-    const details = document.createElement("p");
-    details.textContent =
-      `التصنيف: ${book.category || "غير محدد"} | السعر: ${book.price ?? 0} جنيه`;
-
-    const status = document.createElement("p");
-    status.textContent = book.available ? "متوفر" : "غير متوفر";
-
-    item.append(title, details, status);
-    booksList.appendChild(item);
-  });
-}
-
+// التحقق من أن المستخدم هو مالك المتجر
 async function verifyOwner(user) {
-  const { data, error } = await db
+  const { data, error } = await supabaseClient
     .from("admin_users")
     .select("user_id")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) {
-    showMessage(loginMessage, "تعذر التحقق من صلاحيات المالك: " + error.message);
+    console.error("Owner verification error:", error.message);
     return false;
   }
 
-  if (!data) {
-    showMessage(loginMessage, "هذا الحساب غير مسجل كمالك للمتجر.");
-    await db.auth.signOut();
-    return false;
-  }
-
-  loginForm.hidden = true;
-  dashboard.hidden = false;
-  await loadAdminBooks();
-  return true;
+  return !!data;
 }
 
+// عرض لوحة التحكم
+function showDashboard() {
+  loginSection.hidden = true;
+  dashboardSection.hidden = false;
+  loadAdminBooks();
+}
+
+// عرض صفحة الدخول
+function showLogin() {
+  loginSection.hidden = false;
+  dashboardSection.hidden = true;
+}
+
+// تسجيل الدخول
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  showMessage(loginMessage, "جاري تسجيل الدخول...", true);
+  loginMessage.textContent = "جاري تسجيل الدخول...";
 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
-  const { data, error } = await db.auth.signInWithPassword({
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-    showMessage(loginMessage, "خطأ Supabase: " + error.message);
+    loginMessage.textContent = "فشل تسجيل الدخول. راجع بيانات الحساب.";
+    console.error(error.message);
     return;
   }
 
-  await verifyOwner(data.user);
+  const isOwner = await verifyOwner(data.user);
+
+  if (!isOwner) {
+    await supabaseClient.auth.signOut();
+    loginMessage.textContent = "هذا الحساب غير مصرح له بإدارة المتجر.";
+    return;
+  }
+
+  loginMessage.textContent = "";
+  showDashboard();
 });
 
-logoutButton.addEventListener("click", async () => {
-  await db.auth.signOut();
-  dashboard.hidden = true;
-  loginForm.hidden = false;
-  loginForm.reset();
-});
-
+// إضافة رواية
 bookForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  bookMessage.textContent = "جاري إضافة الرواية...";
 
   const title = document.getElementById("book-title").value.trim();
   const category = document.getElementById("book-category").value;
@@ -111,39 +86,106 @@ bookForm.addEventListener("submit", async (event) => {
   const image_url = document.getElementById("book-image").value.trim();
   const available = document.getElementById("book-available").checked;
 
-  if (!title || !category || !Number.isFinite(price) || price < 0) {
-    showMessage(bookMessage, "راجع بيانات الرواية والسعر.");
-    return;
-  }
-
-  const { error } = await db.from("books").insert([{
-    title,
-    category,
-    price,
-    image_url,
-    available
-  }]);
+  const { error } = await supabaseClient
+    .from("books")
+    .insert([
+      {
+        title,
+        category,
+        price,
+        image_url: image_url || null,
+        available
+      }
+    ]);
 
   if (error) {
-    showMessage(bookMessage, "تعذر إضافة الرواية: " + error.message);
+    bookMessage.textContent = "حدث خطأ أثناء إضافة الرواية.";
+    console.error("Insert error:", error.message);
     return;
   }
 
-  showMessage(bookMessage, "تمت إضافة الرواية بنجاح.", true);
+  bookMessage.textContent = "تمت إضافة الرواية بنجاح.";
   bookForm.reset();
-  await loadAdminBooks();
+
+  document.getElementById("book-available").checked = true;
+
+  loadAdminBooks();
 });
 
-// استعادة جلسة المالك عند فتح الصفحة
-(async () => {
-  const { data, error } = await db.auth.getSession();
+// تحميل الروايات في لوحة التحكم
+async function loadAdminBooks() {
+  booksList.innerHTML = "<p>جاري تحميل الروايات...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("books")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
-    showMessage(loginMessage, error.message);
+    booksList.innerHTML = "<p>تعذر تحميل الروايات.</p>";
+    console.error(error.message);
     return;
   }
 
-  if (data.session) {
-    await verifyOwner(data.session.user);
+  if (!data || data.length === 0) {
+    booksList.innerHTML = "<p>لا توجد روايات مضافة حتى الآن.</p>";
+    return;
   }
-})();
+
+  booksList.innerHTML = "";
+
+  data.forEach((book) => {
+    const item = document.createElement("div");
+    item.className = "admin-book-item";
+
+    const title = document.createElement("h3");
+    title.textContent = book.title || "بدون عنوان";
+
+    const category = document.createElement("p");
+    category.textContent = "التصنيف: " + (book.category || "عام");
+
+    const price = document.createElement("p");
+    price.textContent = "السعر: " + (book.price ?? 0) + " جنيه";
+
+    const availability = document.createElement("p");
+    availability.textContent = book.available ? "متوفر" : "غير متوفر";
+
+    item.append(title, category, price, availability);
+    booksList.appendChild(item);
+  });
+}
+
+// تسجيل الخروج
+logoutButton.addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    console.error("Logout error:", error.message);
+    return;
+  }
+
+  showLogin();
+  loginMessage.textContent = "تم تسجيل الخروج.";
+});
+
+// فحص الجلسة عند فتح الصفحة
+async function checkSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    showLogin();
+    return;
+  }
+
+  const isOwner = await verifyOwner(data.session.user);
+
+  if (isOwner) {
+    showDashboard();
+  } else {
+    await supabaseClient.auth.signOut();
+    showLogin();
+    loginMessage.textContent = "هذا الحساب غير مصرح له.";
+  }
+}
+
+checkSession();

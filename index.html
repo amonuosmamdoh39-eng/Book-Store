@@ -4,102 +4,124 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <title>سطور | مكتبتك للروايات والكتب</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#171717">
 
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#c49a45">
+  <title>سُطور | مكتبتك للروايات</title>
+  <meta name="description" content="متجر سطور لعرض وبيع الروايات والكتب.">
+
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
   <header class="header">
-    <a href="index.html" class="logo">سُطور<span>.</span></a>
+    <div class="container header-content">
 
-    <nav>
-      <a href="#home">الرئيسية</a>
-      <a href="#books">الروايات</a>
-      <a href="#categories">التصنيفات</a>
-    </nav>
+      <a href="./index.html" class="logo">
+      <img
+  src="./assets/logo.webp"
+  alt="شعار سطور"
+  class="logo-image"
+>
 
-    <a href="admin.html" class="admin-link">دخول المالك</a>
+        <span>سُطور</span>
+      </a>
+
+      <nav class="nav">
+        <a href="#home">الرئيسية</a>
+        <a href="#categories">التصنيفات</a>
+        <a href="#books">الروايات</a>
+        <a href="./admin.html">إدارة المتجر</a>
+      </nav>
+
+    </div>
   </header>
 
   <main>
+
     <section class="hero" id="home">
-      <div class="hero-content">
-        <span class="small-title">عالم من الحكايات بين يديك</span>
-        <h1>كل حكاية<br>تستحق أن تُروى.</h1>
-        <p>اكتشف رواياتك المفضلة، وعِش عوالم جديدة مع كل صفحة.</p>
-        <a href="#books" class="main-btn">اكتشف الكتب</a>
+      <div class="container">
+        <h1>كل حكاية تبدأ من سطر</h1>
+        <p>اكتشف عالمًا جديدًا بين صفحات رواياتك المفضلة.</p>
+        <a href="#books" class="hero-button">اكتشف الروايات</a>
       </div>
-      <div class="hero-decoration">سُطور</div>
     </section>
 
-    <section class="categories" id="categories">
-      <h2>تصفّح التصنيفات</h2>
-      <div class="category-list">
-        <button onclick="filterBooks('all')">الكل</button>
-        <button onclick="filterBooks('رومانسي')">رومانسي</button>
-        <button onclick="filterBooks('رعب')">رعب</button>
-        <button onclick="filterBooks('خيال')">خيال</button>
-        <button onclick="filterBooks('غموض')">غموض</button>
+    <section class="categories-section" id="categories">
+      <div class="container">
+        <h2>تصفح حسب التصنيف</h2>
+
+        <div class="categories">
+          <button onclick="filterBooks('الكل')">الكل</button>
+          <button onclick="filterBooks('روايات')">روايات</button>
+          <button onclick="filterBooks('رومانسي')">رومانسي</button>
+          <button onclick="filterBooks('رعب')">رعب</button>
+          <button onclick="filterBooks('تاريخي')">تاريخي</button>
+        </div>
       </div>
     </section>
 
     <section class="books-section" id="books">
-      <div class="section-heading">
-        <div>
-          <span class="small-title">اختياراتنا لك</span>
-          <h2>أحدث الروايات</h2>
+      <div class="container">
+        <h2>أحدث الروايات</h2>
+
+        <div id="books-container" class="books-grid">
+          <p>جاري تحميل الروايات...</p>
         </div>
       </div>
-
-      <div id="books-container" class="books-grid">
-        <p>جاري تحميل الروايات...</p>
-      </div>
     </section>
+
   </main>
 
+  <footer class="footer">
+    <div class="container">
 
-  
-<footer>
-  <a href="index.html" class="logo">سُطور<span>.</span></a>
+      <h2>سُطور</h2>
+      <p>حكايات تستحق أن تُقرأ.</p>
 
-  <p>كل كتاب بداية حكاية جديدة.</p>
+      <div class="social-links">
+        <a
+          href="https://whatsapp.com/channel/0029Vb7vEd6GOj9jnv99gF0a"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          قناة واتساب
+        </a>
 
-  <div class="social-links">
-    <a
-      href="https://whatsapp.com/channel/0029Vb7vEd6GOj9jnv99gF0a"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      قناة واتساب
-    </a>
-    <a
-      href="https://www.facebook.com/share/1EDm2FEuvs/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      صفحة فيسبوك
-    </a>
-  </div>
+        <a
+          href="https://www.facebook.com/share/1EDm2FEuvs/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          صفحة فيسبوك
+        </a>
+      </div>
 
-  <p>© 2026 سطور - جميع الحقوق محفوظة</p>
-</footer>
+      <p class="copyright">
+        جميع الحقوق محفوظة © سُطور
+      </p>
+
+    </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="store.js"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./store.js"></script>
 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Sotoor App Ready"))
-      .catch((error) => console.error("Service Worker Error:", error));
-  });
-}
-</script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => console.log("Service Worker Error:", error));
+      });
+    }
+  </script>
+
 </body>
 </html>

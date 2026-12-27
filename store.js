@@ -1,15 +1,13 @@
  
 let allBooks = [];
 
-const container = document.getElementById("books-container");
-
 function getSupabaseClient() {
-  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
-    return null;
-  }
-
-  if (!window.SUPABASE_URL.startsWith("https://") ||
-      !window.SUPABASE_URL.endsWith(".supabase.co")) {
+  if (
+    !window.supabase ||
+    !window.SUPABASE_URL ||
+    !window.SUPABASE_ANON_KEY
+  ) {
+    console.error("إعدادات Supabase غير مكتملة.");
     return null;
   }
 
@@ -22,10 +20,16 @@ function getSupabaseClient() {
 const db = getSupabaseClient();
 
 async function loadBooks() {
+  const container = document.getElementById("books-container");
+
+  if (!container) return;
+
   if (!db) {
-    container.innerHTML = "<p>تعذر الاتصال بقاعدة البيانات. راجع إعدادات Supabase.</p>";
+    container.innerHTML = "<p>تعذر الاتصال بقاعدة البيانات.</p>";
     return;
   }
+
+  container.innerHTML = "<p>جاري تحميل الروايات...</p>";
 
   const { data, error } = await db
     .from("books")
@@ -33,8 +37,8 @@ async function loadBooks() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Books error:", error);
-    container.innerHTML = "<p>تعذر تحميل الروايات حاليًا.</p>";
+    console.error("Books Error:", error.message);
+    container.innerHTML = "<p>حدث خطأ أثناء تحميل الكتب.</p>";
     return;
   }
 
@@ -43,49 +47,64 @@ async function loadBooks() {
 }
 
 function displayBooks(books) {
-  if (!books.length) {
+  const container = document.getElementById("books-container");
+
+  if (!container) return;
+
+  if (!books || books.length === 0) {
     container.innerHTML = "<p>لا توجد روايات متاحة حاليًا.</p>";
     return;
   }
 
-  container.innerHTML = books.map(book => `
-    <article class="book-card">
-      <img
-        src="${escapeHTML(book.image_url || "")}"
-        alt="${escapeHTML(book.title || "كتاب")}"
-        onerror="this.src='https://placehold.co/400x550?text=Book'"
-      >
-      <div class="book-info">
-        <h3>${escapeHTML(book.title || "")}</h3>
-        <p>${escapeHTML(book.category || "")}</p>
-        <div class="book-price">${Number(book.price || 0)} جنيه</div>
-        <p>${book.available ? "متوفر" : "غير متوفر"}</p>
-      </div>
-    </article>
-  `).join("");
+  container.innerHTML = "";
+
+  books.forEach((book) => {
+    const card = document.createElement("article");
+    card.className = "book-card";
+
+    const image = document.createElement("img");
+    image.src = book.image_url || "./icon.svg";
+    image.alt = book.title || "كتاب";
+    image.loading = "lazy";
+
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = "./icon.svg";
+    };
+
+    const title = document.createElement("h3");
+    title.textContent = book.title || "بدون عنوان";
+
+    const category = document.createElement("p");
+    category.textContent = book.category || "عام";
+
+    const price = document.createElement("div");
+    price.className = "book-price";
+    price.textContent = `${book.price ?? 0} جنيه`;
+
+    const availability = document.createElement("p");
+    availability.textContent = book.available
+      ? "متوفر"
+      : "غير متوفر";
+
+    availability.style.color = book.available ? "#168b55" : "#d33";
+
+    card.append(image, title, category, price, availability);
+    container.appendChild(card);
+  });
 }
 
 function filterBooks(category) {
-  if (category === "all") {
+  if (category === "الكل") {
     displayBooks(allBooks);
     return;
   }
 
-  const filtered = allBooks.filter(
-    book => book.category === category
-  );
+  const filtered = allBooks.filter((book) => {
+    return book.category === category;
+  });
 
   displayBooks(filtered);
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
 }
 
 loadBooks();

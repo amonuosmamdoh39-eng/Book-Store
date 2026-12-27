@@ -4,84 +4,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <title>لوحة إدارة سطور</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
+  <meta name="theme-color" content="#171717">
+
+  <title>إدارة متجر سُطور</title>
+
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
+
 <body>
 
   <header class="header">
-    <a href="index.html" class="logo">سُطور<span>.</span></a>
-    <a href="index.html" class="admin-link">العودة للمتجر</a>
+    <div class="container header-content">
+      <a href="./index.html" class="logo">
+        <img src="./icon.svg" alt="شعار سطور" class="logo-image"
+             onerror="this.style.display='none';">
+        <span>سُطور</span>
+      </a>
+
+      <nav class="nav">
+        <a href="./index.html">العودة للمتجر</a>
+      </nav>
+    </div>
   </header>
 
   <main class="admin-container">
 
-    <section id="login-section" class="admin-panel">
-      <h1>دخول المالك</h1>
-      <p>سجل الدخول لإدارة متجر سطور</p>
+    <!-- تسجيل دخول المالك -->
+    <section class="admin-box" id="login-section">
+
+      <h1>دخول إدارة المتجر</h1>
+      <p>سجل الدخول باستخدام حساب المالك.</p>
 
       <form id="login-form">
+
         <label for="email">البريد الإلكتروني</label>
-        <input id="email" type="email" required placeholder="البريد الإلكتروني">
+        <input
+          type="email"
+          id="email"
+          placeholder="أدخل البريد الإلكتروني"
+          required
+        >
 
         <label for="password">كلمة المرور</label>
-        <input id="password" type="password" required placeholder="كلمة المرور">
+        <input
+          type="password"
+          id="password"
+          placeholder="أدخل كلمة المرور"
+          required
+        >
 
-        <button type="submit" class="main-btn">دخول لوحة التحكم</button>
-        <p id="login-message" role="alert"></p>
+        <button type="submit" class="admin-button">
+          تسجيل الدخول
+        </button>
+
       </form>
+
+      <p id="login-message" class="admin-message"></p>
+
     </section>
 
-    <section id="dashboard-section" class="admin-panel" hidden>
-      <div class="dashboard-heading">
+    <!-- لوحة التحكم -->
+    <section id="dashboard-section" class="admin-dashboard" hidden>
+
+      <div class="dashboard-header">
         <div>
           <h1>لوحة التحكم</h1>
-          <p>إدارة روايات وكتب متجر سطور</p>
+          <p>إدارة روايات وكتب متجر سُطور</p>
         </div>
-        <button id="logout-button" type="button">تسجيل الخروج</button>
+
+        <button type="button" id="logout-button" class="logout-button">
+          تسجيل الخروج
+        </button>
       </div>
 
-      <h2>إضافة رواية جديدة</h2>
+      <div class="admin-box">
 
-      <form id="book-form">
-        <label for="book-title">اسم الرواية</label>
-        <input id="book-title" type="text" required>
+        <h2>إضافة رواية جديدة</h2>
 
-        <label for="book-category">التصنيف</label>
-        <select id="book-category" required>
-          <option value="">اختر التصنيف</option>
-          <option value="رومانسي">رومانسي</option>
-          <option value="رعب">رعب</option>
-          <option value="خيال">خيال</option>
-          <option value="غموض">غموض</option>
-        </select>
+        <form id="book-form">
 
-        <label for="book-price">السعر بالجنيه</label>
-        <input id="book-price" type="number" min="0" step="0.01" required>
+          <label for="book-title">اسم الرواية</label>
+          <input
+            type="text"
+            id="book-title"
+            placeholder="اكتب اسم الرواية"
+            required
+          >
 
-        <label for="book-image">رابط صورة الرواية</label>
-        <input id="book-image" type="url" placeholder="https://...">
+          <label for="book-category">التصنيف</label>
+          <select id="book-category" required>
+            <option value="">اختر التصنيف</option>
+            <option value="روايات">روايات</option>
+            <option value="رومانسي">رومانسي</option>
+            <option value="رعب">رعب</option>
+            <option value="تاريخي">تاريخي</option>
+          </select>
 
-        <label class="availability-label">
-          <input id="book-available" type="checkbox" checked>
-          الرواية متوفرة
-        </label>
+          <label for="book-price">السعر بالجنيه</label>
+          <input
+            type="number"
+            id="book-price"
+            min="0"
+            placeholder="السعر"
+            required
+          >
 
-        <button type="submit" class="main-btn">إضافة الرواية</button>
-        <p id="book-message" role="status"></p>
-      </form>
+          <label for="book-image">رابط صورة الرواية</label>
+          <input
+            type="url"
+            id="book-image"
+            placeholder="https://example.com/image.jpg"
+          >
 
-      <h2>الروايات الحالية</h2>
-      <div id="admin-books-list"></div>
+          <label class="availability-label">
+            <input
+              type="checkbox"
+              id="book-available"
+              checked
+            >
+            الرواية متوفرة
+          </label>
+
+          <button type="submit" class="admin-button">
+            إضافة الرواية
+          </button>
+
+        </form>
+
+        <p id="book-message" class="admin-message"></p>
+
+      </div>
+
+      <div class="admin-box">
+        <h2>الروايات الموجودة</h2>
+        <div id="admin-books-list">
+          <p>جاري تحميل الروايات...</p>
+        </div>
+      </div>
+
     </section>
 
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
-  <script src="admin.js"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./admin.js"></script>
 
 </body>
 </html>
